@@ -293,7 +293,7 @@ void MainWindow::D2DInit() {
                    DWRITE_PARAGRAPH_ALIGNMENT_NEAR);
     fSection_ = mk(12.f, DWRITE_FONT_WEIGHT_SEMI_BOLD, DWRITE_TEXT_ALIGNMENT_LEADING,
                    DWRITE_PARAGRAPH_ALIGNMENT_NEAR);
-    fLabel_   = mk(12.f, DWRITE_FONT_WEIGHT_NORMAL, DWRITE_TEXT_ALIGNMENT_LEADING,
+    fLabel_.Get()   = mk(12.f, DWRITE_FONT_WEIGHT_NORMAL, DWRITE_TEXT_ALIGNMENT_LEADING,
                    DWRITE_PARAGRAPH_ALIGNMENT_NEAR);
     fSmall_   = mk(12.f, DWRITE_FONT_WEIGHT_NORMAL, DWRITE_TEXT_ALIGNMENT_LEADING,
                    DWRITE_PARAGRAPH_ALIGNMENT_NEAR);
@@ -352,7 +352,7 @@ void MainWindow::DrawSlider(const RECT& tr, float t, bool hot) {
     if (fx > line.left + 2)
         FillRound({ tr.left, line.top, fx, line.bottom }, Dpf(2), hot ? pal::AccentH : pal::Accent);
     const float r = hot ? Dpf(7.5f) : Dpf(6.5f);
-    rt_->FillEllipse({ { float(fx), cy }, r, r }, Brush(pal::Text));
+    rt_->FillEllipse({ { float(fx), cy }, r, r }, Brush(pal::Text).Get());
 }
 
 void MainWindow::DrawSwitch(const RECT& sw, bool on, bool hot) {
@@ -364,7 +364,7 @@ void MainWindow::DrawSwitch(const RECT& sw, bool on, bool hot) {
 
 void MainWindow::HoverGlyphButton(const RECT& r, const wchar_t* glyph, bool hot) {
     if (hot) FillRound(r, Dpf(6), pal::Hover);
-    Txt(r, glyph, fLabel_, hot ? pal::Text : pal::Text2);
+    Txt(r, glyph, fLabel_.Get(), hot ? pal::Text : pal::Text2);
 }
 
 void MainWindow::DrawComboItem(const DRAWITEMSTRUCT* di) const {
@@ -488,7 +488,7 @@ void MainWindow::PaintSidebar() {
     GetClientRect(hwnd_, &crc);
     const int W = Dp(kSidebarW);
     FillRound({ 0, 0, W, crc.bottom }, 0, pal::Sidebar);
-    rt_->DrawLine({ float(W) + .5f, 0 }, { float(W) + .5f, float(crc.bottom) }, Brush(pal::Border), 1.f);
+    rt_->DrawLine({ float(W) + .5f, 0 }, { float(W) + .5f, float(crc.bottom) }, Brush(pal::Border).Get(), 1.f);
 
     // logo block
     const RECT logo{ Dp(24), Dp(20), Dp(24) + Dp(28), Dp(20) + Dp(28) };
@@ -510,13 +510,13 @@ void MainWindow::PaintSidebar() {
         if (sel)                         FillRound(r, Dpf(8), pal::Sel);
         else if (hover_ == HIT_PROFILE + int(i)) FillRound(r, Dpf(8), pal::Hover);
         Txt({ r.left + Dp(12), r.top, r.right - Dp(8), r.bottom },
-            profileNames_[i].c_str(), fLabel_, sel ? pal::Text : pal::Text2);
+            profileNames_[i].c_str(), fLabel_.Get(), sel ? pal::Text : pal::Text2);
     }
 
     // hotkeys legend
     const int by = crc.bottom - Dp(150);
     rt_->DrawLine({ float(Dp(20)), float(by - Dp(12)) },
-                  { float(W - Dp(20)), float(by - Dp(12)) }, Brush(pal::Border), 1.f);
+                  { float(W - Dp(20)), float(by - Dp(12)) }, Brush(pal::Border).Get(), 1.f);
     static const wchar_t* keys[] = {
         L"Ctrl+Alt+S   Start / Stop",
         L"Ctrl+Alt+G   Cycle frame gen",
@@ -528,7 +528,7 @@ void MainWindow::PaintSidebar() {
     // shader folder row
     if (hover_ == HIT_SHADERS) FillRound(geo_.shaders, Dpf(8), pal::Hover);
     Txt({ geo_.shaders.left + Dp(12), geo_.shaders.top, geo_.shaders.right, geo_.shaders.bottom },
-        L"Open shader folder", fLabel_, pal::Text2);
+        L"Open shader folder", fLabel_.Get(), pal::Text2);
 }
 
 void MainWindow::PaintMain() {
@@ -559,7 +559,7 @@ void MainWindow::PaintMain() {
         const RECT r{ mx, y, mx + mw, y + h };
         FillRound(r, Dpf(lay::PanelRad), pal::Panel);
         rt_->DrawRoundedRectangle({ RF(r), Dpf(lay::PanelRad), Dpf(lay::PanelRad) },
-                                  Brush(pal::Border), 1.f);
+                                  Brush(pal::Border).Get(), 1.f);
         Txt({ mx + Dp(lay::PanelPad), y + Dp(12), mx + mw - Dp(lay::PanelPad), y + Dp(30) },
             title, fSection_, pal::Text);
     };
@@ -616,10 +616,10 @@ void MainWindow::PaintMain() {
         DrawSlider(geo_.slArt, ui_.artifactSuppression, hover_ == HIT_SL_ART || drag_ == HIT_SL_ART);
 
         Txt({ mx + Dp(lay::PanelPad), p + Dp(182), geo_.swPred.left - Dp(8), p + Dp(204) },
-            L"Predictive motion", fLabel_, pal::Text2);
+            L"Predictive motion", fLabel_.Get(), pal::Text2);
         DrawSwitch(geo_.swPred, ui_.predictive, hover_ == HIT_SW_PRED);
         Txt({ mx + mw / 2 + Dp(12), p + Dp(182), geo_.swHdr.left - Dp(8), p + Dp(204) },
-            L"HDR float pipeline", fLabel_, pal::Text2);
+            L"HDR float pipeline", fLabel_.Get(), pal::Text2);
         DrawSwitch(geo_.swHdr, ui_.hdrPass, hover_ == HIT_SW_HDR);
     }
     y += Dp(lay::FgH + lay::Gap);
@@ -629,7 +629,7 @@ void MainWindow::PaintMain() {
     {
         const int p = y;
         Txt({ mx + Dp(lay::PanelPad), p + Dp(34), geo_.swHud.left - Dp(10), p + Dp(58) },
-            L"Show FPS overlay \x00B7 BASE + GENERATED", fLabel_, pal::Text2);
+            L"Show FPS overlay \x00B7 BASE + GENERATED", fLabel_.Get(), pal::Text2);
         DrawSwitch(geo_.swHud, ui_.showHud, hover_ == HIT_SW_HUD);
         caption(mx + Dp(lay::PanelPad), p + Dp(70), mw - Dp(120), L"FPS cap (0 = display refresh)");
     }
